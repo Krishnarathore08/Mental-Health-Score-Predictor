@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MindMetrics – Student Mental Health Score Predictor</title>
+  <meta name="description" content="Estimate a student's mental health score from social media habits, sleep, study and activity using a machine learning model." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="page">
+
+    <!-- ============ LEFT: intro + result ============ -->
+    <aside class="side">
+      <header class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+        </span>
+        <span class="brand-name">MindMetrics</span>
+        <span class="api-status" id="apiStatus" data-state="checking" title="Backend connection">
+          <span class="dot"></span><span id="apiStatusText">Checking API…</span>
+        </span>
+      </header>
+
+      <div class="intro">
+        <h1>How are your daily habits shaping your <span class="grad">well-being</span>?</h1>
+        <p>Fill in the form and our model will estimate a mental health score based on social media use, sleep, study time and activity.</p>
+        <ul class="chips" aria-label="Highlights">
+          <li>🧠 ML powered</li>
+          <li>📝 12 quick inputs</li>
+          <li>⚡ Result in seconds</li>
+        </ul>
+      </div>
+
+      <!-- Result card -->
+      <section class="result-card" id="resultCard" aria-live="polite" data-state="idle">
+
+        <!-- idle -->
+        <div class="state state-idle">
+          <div class="gauge gauge-empty" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle class="gauge-track" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="gauge-center"><span class="gauge-dash">–</span><span class="gauge-max">/ 10</span></div>
+          </div>
+          <p class="state-title">Your score will appear here</p>
+          <p class="state-text">Complete the form and press <strong>Predict score</strong>.</p>
+        </div>
+
+        <!-- loading -->
+        <div class="state state-loading" role="status">
+          <div class="loader" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle class="gauge-track" cx="60" cy="60" r="52" />
+              <circle class="loader-arc" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="pulse-bars"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <p class="state-title">Analysing your habits…</p>
+          <p class="state-text">The model is crunching the numbers.</p>
+        </div>
+
+        <!-- success -->
+        <div class="state state-success">
+          <div class="gauge" id="gauge">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="gauge-track" cx="60" cy="60" r="52" />
+              <circle class="gauge-value" id="gaugeValue" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-number" id="scoreNumber">0.00</span>
+              <span class="gauge-max">/ 10</span>
+            </div>
+          </div>
+          <p class="verdict" id="verdict">Good</p>
+          <p class="state-text" id="verdictText"></p>
+          <p class="disclaimer">This is an estimate from a machine learning model for learning purposes. It is not a medical diagnosis. If you feel unwell, please talk to a professional.</p>
+        </div>
+
+        <!-- error -->
+        <div class="state state-error" role="alert">
+          <div class="error-icon" aria-hidden="true">!</div>
+          <p class="state-title" id="errorTitle">Something went wrong</p>
+          <p class="state-text" id="errorText"></p>
+          <button type="button" class="btn btn-ghost" id="retryBtn">Try again</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ============ RIGHT: form ============ -->
+    <main class="main">
+      <form id="predictForm" novalidate>
+
+        <div class="form-alert" id="formAlert" role="alert" hidden></div>
+
+        <fieldset class="group">
+          <legend>About you</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="age">Age</label>
+              <input type="number" id="age" name="age" min="10" max="100" step="1" inputmode="numeric" placeholder="e.g. 20" required />
+              <small class="hint">Between 10 and 100</small>
+              <span class="error" data-error-for="age"></span>
+            </div>
+
+            <div class="field">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender" required>
+                <option value="" disabled selected>Select gender</option>
+                <option>Male</option>
+                <option>Female</option>
+              </select>
+              <span class="error" data-error-for="gender"></span>
+            </div>
+
+            <div class="field">
+              <label for="country">Country</label>
+              <input type="text" id="country" name="country" list="countryList" placeholder="Start typing…" autocomplete="off" required />
+              <datalist id="countryList"></datalist>
+              <small class="hint">Pick from the list or type your own</small>
+              <span class="error" data-error-for="country"></span>
+            </div>
+
+            <div class="field">
+              <label for="academic_level">Academic level</label>
+              <select id="academic_level" name="academic_level" required>
+                <option value="" disabled selected>Select level</option>
+                <option>High School</option>
+                <option>Undergraduate</option>
+                <option>Graduate</option>
+              </select>
+              <span class="error" data-error-for="academic_level"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Social media habits</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="most_used_platform">Most used platform</label>
+              <select id="most_used_platform" name="most_used_platform" required>
+                <option value="" disabled selected>Select platform</option>
+                <option>Facebook</option>
+                <option>Instagram</option>
+                <option>KakaoTalk</option>
+                <option>LINE</option>
+                <option>LinkedIn</option>
+                <option>Snapchat</option>
+                <option>TikTok</option>
+                <option>Twitter</option>
+                <option>VKontakte</option>
+                <option>WeChat</option>
+                <option>WhatsApp</option>
+                <option>YouTube</option>
+              </select>
+              <span class="error" data-error-for="most_used_platform"></span>
+            </div>
+
+            <div class="field">
+              <label for="purpose_of_use">Main purpose of use</label>
+              <select id="purpose_of_use" name="purpose_of_use" required>
+                <option value="" disabled selected>Select purpose</option>
+                <option>Education</option>
+                <option>Entertainment</option>
+                <option>Networking</option>
+                <option>News</option>
+              </select>
+              <span class="error" data-error-for="purpose_of_use"></span>
+            </div>
+
+            <div class="field">
+              <label for="avg_daily_usage_hours">Daily social media use (hours)</label>
+              <input type="number" id="avg_daily_usage_hours" name="avg_daily_usage_hours" min="0" max="24" step="0.1" inputmode="decimal" placeholder="e.g. 4.5" required />
+              <small class="hint">0 to 24 hours</small>
+              <span class="error" data-error-for="avg_daily_usage_hours"></span>
+            </div>
+
+            <div class="field">
+              <label for="daily_unlocks">Phone unlocks per day</label>
+              <input type="number" id="daily_unlocks" name="daily_unlocks" min="0" step="1" inputmode="numeric" placeholder="e.g. 80" required />
+              <small class="hint">Whole number, 0 or more</small>
+              <span class="error" data-error-for="daily_unlocks"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Daily routine</legend>
+          <div class="grid grid-3">
+            <div class="field">
+              <label for="study_hours">Study hours</label>
+              <input type="number" id="study_hours" name="study_hours" min="0" max="24" step="0.1" inputmode="decimal" placeholder="e.g. 3" required />
+              <span class="error" data-error-for="study_hours"></span>
+            </div>
+
+            <div class="field">
+              <label for="physical_activity_hours">Physical activity (hours)</label>
+              <input type="number" id="physical_activity_hours" name="physical_activity_hours" min="0" max="24" step="0.1" inputmode="decimal" placeholder="e.g. 1" required />
+              <span class="error" data-error-for="physical_activity_hours"></span>
+            </div>
+
+            <div class="field">
+              <label for="sleep_hours_per_night">Sleep per night (hours)</label>
+              <input type="number" id="sleep_hours_per_night" name="sleep_hours_per_night" min="0" max="24" step="0.1" inputmode="decimal" placeholder="e.g. 7" required />
+              <span class="error" data-error-for="sleep_hours_per_night"></span>
+            </div>
+          </div>
+
+          <div class="field field-wide">
+            <span class="label" id="stressLabel">Stress level</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="stressLabel">
+              <input type="radio" id="stress-low" name="stress_level" value="Low" required /><label for="stress-low">Low</label>
+              <input type="radio" id="stress-medium" name="stress_level" value="Medium" /><label for="stress-medium">Medium</label>
+              <input type="radio" id="stress-high" name="stress_level" value="High" /><label for="stress-high">High</label>
+              <input type="radio" id="stress-vhigh" name="stress_level" value="Very High" /><label for="stress-vhigh">Very High</label>
+            </div>
+            <span class="error" data-error-for="stress_level"></span>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" class="btn btn-ghost" id="resetBtn">Clear form</button>
+          <button type="submit" class="btn btn-primary" id="submitBtn">
+            <span class="btn-label">Predict score</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
