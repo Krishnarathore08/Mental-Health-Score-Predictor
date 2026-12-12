@@ -4,7 +4,7 @@
    ========================================================= */
 
 // Change this if your server runs on another host or port.
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = "https://mental-health-score-predictor-zn8q.onrender.com";
 const REQUEST_TIMEOUT_MS = 20000;
 const GAUGE_CIRCUMFERENCE = 326.73; // 2 * PI * 52
 
