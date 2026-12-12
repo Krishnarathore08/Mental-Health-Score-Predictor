@@ -4,11 +4,3 @@ pydantic
 joblib
 pandas
 scikit-learn
-
-echo "# Mental-Health-Score-Predictor" >> README.md
-git init
-git add .
-git commit -m "first commit"
-git branch -M main
-git remote add origin https://github.com/Krishnarathore08/Mental-Health-Score-Predictor.git
-git push -u origin main
